@@ -4,7 +4,7 @@ import { GoogleSignin } from '@react-native-google-signin/google-signin';
 import { authService } from '../../Services/authService';
 
 GoogleSignin.configure({
-    webClientId: '110831328035-bqft18nqtfk06o3qrc78d414s731m8b5.apps.googleusercontent.com',
+    webClientId: '909296510785-d6co1rutn7i05m63bngoucdrnnp3gpjk.apps.googleusercontent.com',
 });
 interface User {
     _id: string;
