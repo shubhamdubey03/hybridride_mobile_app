@@ -12,7 +12,7 @@ import {
 } from 'react-native';
 import MapView, { Marker, PROVIDER_GOOGLE } from 'react-native-maps';
 import BottomNavBar from '../Navigation/BottomNavBar';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useNavigation, useRoute, useFocusEffect } from '@react-navigation/native';
 import { FontAwesomeIcon } from '@fortawesome/react-native-fontawesome';
 import {
@@ -45,6 +45,7 @@ const { width, height } = Dimensions.get('window');
 const PassengerHomeScreen = () => {
     const navigation = useNavigation();
     const route = useRoute();
+    const insets = useSafeAreaInsets();
     const { user, logout } = useAuth();
     const [rideType, setRideType] = useState('CITY_RIDE');
     const [destinationFlexibility, setDestinationFlexibility] = useState('EXACT');
@@ -248,7 +249,7 @@ const PassengerHomeScreen = () => {
                 </View>
 
                 {/* Bottom Sheet / Content Card */}
-                <View style={styles.bottomSheet}>
+                <View style={[styles.bottomSheet, { bottom: 60 + (insets.bottom > 0 ? insets.bottom - 10 : 0) }]}>
                     <View style={styles.dragHandle} />
 
                     <View style={[styles.scrollContent, { flex: 1, overflow: 'visible' }]}>

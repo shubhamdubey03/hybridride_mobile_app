@@ -4,12 +4,15 @@ import { FontAwesomeIcon } from '@fortawesome/react-native-fontawesome';
 import { faCar, faWallet, faHeadset, faUser } from '@fortawesome/free-solid-svg-icons';
 import { useNavigation } from '@react-navigation/native';
 
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
 type DriverBottomNavBarProps = {
     activeTab: 'RIDES' | 'PAYMENTS' | 'SUPPORT' | 'PROFILE';
 };
 
 const DriverBottomNavBar = ({ activeTab }: DriverBottomNavBarProps) => {
     const navigation = useNavigation();
+    const insets = useSafeAreaInsets();
 
     const handlePress = (tab: 'RIDES' | 'PAYMENTS' | 'SUPPORT' | 'PROFILE') => {
         if (tab === activeTab) return;
@@ -19,10 +22,10 @@ const DriverBottomNavBar = ({ activeTab }: DriverBottomNavBarProps) => {
                 navigation.navigate('DriverHome' as never);
                 break;
             case 'PAYMENTS':
-                navigation.navigate('Wallet', { mode: 'driver' } as never);
+                navigation.navigate('Wallet' as never, { mode: 'driver' } as never);
                 break;
             case 'SUPPORT':
-                navigation.navigate('Support', { mode: 'driver' } as never);
+                navigation.navigate('Support' as never, { mode: 'driver' } as never);
                 break;
             case 'PROFILE':
                 navigation.navigate('DriverProfile' as never);
@@ -31,7 +34,7 @@ const DriverBottomNavBar = ({ activeTab }: DriverBottomNavBarProps) => {
     };
 
     return (
-        <View style={styles.bottomNav}>
+        <View style={[styles.bottomNav, { paddingBottom: Math.max(insets.bottom, 16) }]}>
             <TouchableOpacity style={styles.navItem} onPress={() => handlePress('RIDES')}>
                 <FontAwesomeIcon
                     icon={faCar}

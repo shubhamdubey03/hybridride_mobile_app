@@ -4,12 +4,15 @@ import { FontAwesomeIcon } from '@fortawesome/react-native-fontawesome';
 import { faCar, faFileInvoiceDollar, faHeadset, faUser } from '@fortawesome/free-solid-svg-icons';
 import { useNavigation } from '@react-navigation/native';
 
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
 type BottomNavBarProps = {
     activeTab: 'RIDES' | 'PAYMENTS' | 'SUPPORT' | 'PROFILE';
 };
 
 const BottomNavBar = ({ activeTab }: BottomNavBarProps) => {
     const navigation = useNavigation();
+    const insets = useSafeAreaInsets();
 
     const handlePress = (tab: 'RIDES' | 'PAYMENTS' | 'SUPPORT' | 'PROFILE') => {
         if (tab === activeTab) return;
@@ -31,7 +34,7 @@ const BottomNavBar = ({ activeTab }: BottomNavBarProps) => {
     };
 
     return (
-        <View style={styles.bottomNav}>
+        <View style={[styles.bottomNav, { paddingBottom: insets.bottom || 12 }]}>
             <TouchableOpacity style={styles.navItem} onPress={() => handlePress('RIDES')}>
                 <FontAwesomeIcon
                     icon={faCar}

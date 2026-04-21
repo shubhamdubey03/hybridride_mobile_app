@@ -216,9 +216,12 @@ const OutstationScreen = () => {
                                             minLength={2}
                                             debounce={400}
                                             keyboardShouldPersistTaps="handled"
+                                            textInputProps={{
+                                                placeholderTextColor: "#9CA3AF"
+                                            }}
                                             styles={{
                                                 container: { flex: 1, overflow: 'visible' },
-                                                textInput: [styles.input, { paddingVertical: 0, height: 40 }],
+                                                textInput: { ...styles.input, paddingVertical: 0, height: 40 },
                                                 listView: { position: 'absolute', top: 45, left: 0, right: 0, zIndex: 1000, backgroundColor: '#FFF', elevation: 10, shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.2, shadowRadius: 8, borderRadius: 12 }
                                             }}
                                             renderRightButton={() => (
@@ -254,7 +257,7 @@ const OutstationScreen = () => {
                                             }}
                                             styles={{
                                                 container: { flex: 1, overflow: 'visible' },
-                                                textInput: [styles.input, { paddingVertical: 0, height: 40 }],
+                                                textInput: { ...styles.input, paddingVertical: 0, height: 40 },
                                                 listView: { position: 'absolute', top: 45, left: 0, right: 0, zIndex: 1000, backgroundColor: '#FFF', elevation: 10, shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.2, shadowRadius: 8, borderRadius: 12 }
                                             }}
                                         />

@@ -13,13 +13,14 @@ import { useNavigation, useRoute } from '@react-navigation/native';
 import { FontAwesomeIcon } from '@fortawesome/react-native-fontawesome';
 import { faArrowLeft, faStar, faCar, faClock, faUser } from '@fortawesome/free-solid-svg-icons';
 import apiClient, { getImageUrl } from '../../Services/apiClient';
+import poolService from '../../Services/poolService';
 
 const { width } = Dimensions.get('window');
 
 const AvailableRidesScreen = () => {
     const navigation = useNavigation();
     const route = useRoute();
-    const { rideData, date, fromLocation, toLocation, pickupCoords, dropoffCoords, distance, duration } = (route.params as any) || {};
+    const { type, rideData, date, fromLocation, toLocation, pickupCoords, dropoffCoords, distance, duration } = (route.params as any) || {};
 
     const [availableRides, setAvailableRides] = React.useState<any[]>([]);
     const [loading, setLoading] = React.useState(true);
@@ -29,14 +30,13 @@ const AvailableRidesScreen = () => {
         const fetchRides = async () => {
             setLoading(true);
             try {
-                const url = date
-                    ? `/pools/search?type=local&date=${encodeURIComponent(date)}`
-                    : `/pools/search?type=local`;
+                const fromCoordsStr = pickupCoords ? `${pickupCoords[0]},${pickupCoords[1]}` : undefined;
+                const toCoordsStr = dropoffCoords ? `${dropoffCoords[0]},${dropoffCoords[1]}` : undefined;
 
-                const response = await apiClient.get(url);
+                const response = await poolService.searchRides(type || 'local', date, fromCoordsStr, toCoordsStr);
 
-                if (response.data.success) {
-                    const cityPools = response.data.data.map((t: any) => ({
+                if (response.success) {
+                    const cityPools = response.data.map((t: any) => ({
                         id: t._id,
                         driver: {
                             name: t.host?.name || 'Deleted Driver',
@@ -65,6 +65,15 @@ const AvailableRidesScreen = () => {
 
         fetchRides();
     }, []);
+
+    const getVehicleIcon = (type: string) => {
+        switch (type?.toUpperCase()) {
+            case 'BIKE': return faUser;
+            case 'TRAVELER': return faCar;
+            case 'AUTO': return faCar; // Could use customized icon if available
+            default: return faCar;
+        }
+    };
 
     const handleSelectRide = (ride: any) => {
         // Navigate to SeatPreference with selected ride details
@@ -110,7 +119,7 @@ const AvailableRidesScreen = () => {
 
             <View style={styles.rideDetails}>
                 <View style={styles.detailItem}>
-                    <FontAwesomeIcon icon={faCar} size={14} color="#6B7280" />
+                    <FontAwesomeIcon icon={getVehicleIcon(item.vehicleType)} size={14} color="#6B7280" />
                     <Text style={styles.detailText}>{item.driver?.carModel || 'Vehicle'}</Text>
                 </View>
                 <View style={[styles.detailItem, { marginLeft: 16 }]}>

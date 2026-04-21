@@ -183,7 +183,7 @@ const DriverPublishOutstationPoolScreen = () => {
                                             }}
                                             styles={{
                                                 container: { flex: 0, overflow: 'visible' },
-                                                textInput: [styles.textInput, { borderTopRightRadius: 0, borderBottomRightRadius: 0, borderRightWidth: 0 }],
+                                                textInput: { ...styles.textInput, borderTopRightRadius: 0, borderBottomRightRadius: 0, borderRightWidth: 0 },
                                                 listView: { position: 'absolute', top: 58, left: 0, right: 0, zIndex: 9999, elevation: 99, backgroundColor: '#FFF', borderRadius: 8, shadowColor: '#000', shadowOpacity: 0.1, shadowOffset: { width: 0, height: 2 } }
                                             }}
                                         />
@@ -398,7 +398,7 @@ const DriverPublishOutstationPoolScreen = () => {
                             ? { backgroundColor: '#0F172A' }
                             : { backgroundColor: '#CBD5E1' }
                     ]}
-                    disabled={!(origin && destination && selectedDate !== 'dd-mm-yyyy' && selectedTime !== 'hh:mm')}
+                    disabled={!(origin && destination && originCoords && destinationCoords && selectedDate !== 'dd-mm-yyyy' && selectedTime !== 'hh:mm')}
                     onPress={async () => {
                         try {
                             const token = await AsyncStorage.getItem('userToken');

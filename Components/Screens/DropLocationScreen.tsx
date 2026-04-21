@@ -59,6 +59,9 @@ const DropLocationScreen = () => {
                 {/* Search Input */}
                 <GooglePlacesAutocomplete
                     placeholder="Where are you going?"
+                    textInputProps={{
+                        placeholderTextColor: "#000000",
+                    }}
                     onPress={(data, details = null) => {
                         if (details) {
                             (navigation as any).navigate('RideSelection', {

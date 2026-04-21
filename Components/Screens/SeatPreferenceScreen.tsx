@@ -11,7 +11,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { FontAwesomeIcon } from '@fortawesome/react-native-fontawesome';
-import { faArrowLeft, faHandPointUp, faWallet, faMoneyBillWave, faCheckCircle } from '@fortawesome/free-solid-svg-icons';
+import { faArrowLeft, faHandPointUp, faWallet, faMoneyBillWave, faCheckCircle, faCar, faMotorcycle, faBus } from '@fortawesome/free-solid-svg-icons';
 import poolService from '../../Services/poolService';
 import { Alert } from 'react-native';
 import { useAuth } from '../Context/AuthContext';
@@ -114,6 +114,7 @@ const SeatPreferenceScreen = () => {
                 return;
             }
         }
+        console.log('rideData', rideData)
 
         if (rideData?.type === 'POOLING') {
             const ride = rideData.fullData || {};
@@ -181,7 +182,14 @@ const SeatPreferenceScreen = () => {
                 <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
                     <FontAwesomeIcon icon={faArrowLeft} size={20} color="#111827" />
                 </TouchableOpacity>
-                <Text style={styles.headerTitle}>Select Seat Preference</Text>
+                <View>
+                    <Text style={styles.headerTitle}>Select Seat Preference</Text>
+                    {passengers - totalAllocated > 0 && (
+                        <Text style={{ fontSize: 10, color: '#F59E0B', fontWeight: '700', marginTop: 2 }}>
+                            {passengers - totalAllocated} SEAT{passengers - totalAllocated > 1 ? 'S' : ''} REMAINING TO ALLOCATE BELOW
+                        </Text>
+                    )}
+                </View>
             </View>
 
             <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
@@ -207,7 +215,15 @@ const SeatPreferenceScreen = () => {
                     {/* Vehicle Interior Visual */}
                     <View style={styles.vehicleContainer}>
                         <View style={styles.vehicleInterior}>
-                            <Text style={styles.interiorLabel}>VEHICLE INTERIOR ({vehicleType || 'CAR'})</Text>
+                            <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 20 }}>
+                                <FontAwesomeIcon 
+                                    icon={vehicleType === 'BIKE' ? faMotorcycle : (vehicleType === 'TRAVELER' ? faBus : faCar)} 
+                                    size={16} 
+                                    color="#6B7280" 
+                                    style={{ marginRight: 10 }}
+                                />
+                                <Text style={[styles.interiorLabel, { marginBottom: 0 }]}>VEHICLE INTERIOR ({vehicleType || 'CAR'})</Text>
+                            </View>
 
                             {vehicleType === 'BIKE' ? (
                                 <View style={{ padding: 40, alignItems: 'center' }}>
@@ -323,7 +339,7 @@ const SeatPreferenceScreen = () => {
                             <View style={styles.helperContainer}>
                                 <FontAwesomeIcon icon={faHandPointUp} size={16} color="#D97706" style={{ marginRight: 8 }} />
                                 <Text style={styles.helperText}>
-                                    {vehicleType === 'BIKE' 
+                                    {vehicleType === 'BIKE'
                                         ? "Bike confirmed for 1 passenger"
                                         : (vehicleType === 'AUTO' && totalAllocated === passengers)
                                             ? "Auto seats selected"
@@ -394,8 +410,8 @@ const SeatPreferenceScreen = () => {
 
                         <Text style={[styles.reviewLabel, { marginBottom: 16 }]}>PAYMENT METHOD</Text>
                         <View style={styles.paymentSelector}>
-                            <View 
-                                style={[styles.paymentOption, styles.paymentOptionActive]} 
+                            <View
+                                style={[styles.paymentOption, styles.paymentOptionActive]}
                             >
                                 <FontAwesomeIcon icon={faWallet} size={16} color="#FFFFFF" />
                                 <View style={{ marginLeft: 12 }}>
@@ -404,9 +420,9 @@ const SeatPreferenceScreen = () => {
                                 </View>
                                 <FontAwesomeIcon icon={faCheckCircle} size={14} color="#FFFFFF" style={{ marginLeft: 'auto' }} />
                             </View>
-                            
+
                             {(user?.walletBalance || 0) < parseFloat(getPrice()) && (
-                                <TouchableOpacity 
+                                <TouchableOpacity
                                     style={styles.topUpHint}
                                     onPress={() => navigation.navigate('Wallet' as never)}
                                 >

@@ -77,6 +77,8 @@ const PassengerLoginScreen = ({ route }: any) => {
     const handleLogin = async () => {
         if (!validateForm()) return;
 
+        console.log(";;;;;")
+
         try {
             const isEmail = identifier.trim().includes('@');
 

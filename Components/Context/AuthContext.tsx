@@ -4,7 +4,7 @@ import { GoogleSignin } from '@react-native-google-signin/google-signin';
 import { authService } from '../../Services/authService';
 
 GoogleSignin.configure({
-    webClientId: '909296510785-d6co1rutn7i05m63bngoucdrnnp3gpjk.apps.googleusercontent.com',
+    webClientId: '909296510785-e3a279afthh5br10j180ie4lidh9ucp2.apps.googleusercontent.com',
 });
 interface User {
     _id: string;
@@ -132,8 +132,11 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
     const whatsappLogin = async (phone: string, role?: string) => {
         setIsLoading(true);
+        console.log("otppppppp")
         try {
+            console.log("phone", phone, role)
             const response = await authService.whatsappLogin(phone, role);
+            console.log("response", response)
             if (response.data?.otpRequired) {
                 // Return or set some state if needed, but the Screen will handle navigation
             }
@@ -182,6 +185,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
             }
 
             const idToken = userInfo.data.idToken;
+            console.log(";;;;", idToken)
 
             if (!idToken) throw new Error('No ID token found in Google response. Check your webClientId configuration or SHA-1 hashes.');
 

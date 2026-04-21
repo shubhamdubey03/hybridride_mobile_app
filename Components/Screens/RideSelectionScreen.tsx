@@ -89,7 +89,7 @@ const RideSelectionScreen = () => {
 
     // Auto-deselect bike/auto if distance exceeds threshold
     React.useEffect(() => {
-        if (isLongDistance && (selectedRide === 'BIKE_POOL' || selectedRide === 'BIKE_INSTANT' || selectedRide === 'AUTO' || selectedRide ==='AUTO_INSTANT')) {
+        if (isLongDistance && (selectedRide === 'BIKE_POOL' || selectedRide === 'BIKE_INSTANT' || selectedRide === 'AUTO' || selectedRide === 'AUTO_INSTANT')) {
             setSelectedRide(rideType === 'POOLING' ? 'SHARE_CAR' : 'DIRECT_CAR');
         }
     }, [isLongDistance]);
@@ -126,12 +126,12 @@ const RideSelectionScreen = () => {
         const dist = calculatedDistance || 5;
         const eta = calculatedEta || 15;
         switch (selectedRide) {
-            case 'SHARE_CAR':    return estimateFare(dist, eta, 'SHARE_CAR');
-            case 'BIKE_POOL':    return estimateFare(dist, Math.max(1, Math.floor(eta * 0.7)), 'BIKE_POOL');
-            case 'DIRECT_CAR':  return estimateFare(dist, Math.max(1, Math.floor(eta * 0.8)), 'DIRECT_CAR');
-            case 'AUTO':         return estimateFare(dist, Math.max(1, Math.floor(eta * 0.6)), 'AUTO');
+            case 'SHARE_CAR': return estimateFare(dist, eta, 'SHARE_CAR');
+            case 'BIKE_POOL': return estimateFare(dist, Math.max(1, Math.floor(eta * 0.7)), 'BIKE_POOL');
+            case 'DIRECT_CAR': return estimateFare(dist, Math.max(1, Math.floor(eta * 0.8)), 'DIRECT_CAR');
+            case 'AUTO': return estimateFare(dist, Math.max(1, Math.floor(eta * 0.6)), 'AUTO');
             case 'BIKE_INSTANT': return estimateFare(dist, Math.max(1, Math.floor(eta * 0.6)), 'BIKE_INSTANT');
-            default:             return estimateFare(dist, eta, selectedRide);
+            default: return estimateFare(dist, eta, selectedRide);
         }
     };
     // ────────────────────────────────────────────────────────────────────────
@@ -174,6 +174,7 @@ const RideSelectionScreen = () => {
             }
 
             (navigation as any).navigate('AvailableRides', {
+                type: isLongDistance ? 'outstation' : 'local',
                 rideData: { type: rideType, vehicle: selectedRide, price: fare },
                 date: isoDateString,
                 fromLocation: pickupAddress,
@@ -344,7 +345,7 @@ const RideSelectionScreen = () => {
                                     </View>
                                     <View style={styles.rideInfoRight}>
                                         <Text style={styles.ridePrice}>
-                                            {calculatedDistance 
+                                            {calculatedDistance
                                                 ? `₹${estimateFare(calculatedDistance, calculatedEta || 15, 'SHARE_CAR')}`
                                                 : 'Calculating...'}
                                         </Text>
@@ -354,43 +355,7 @@ const RideSelectionScreen = () => {
                                     </View>
                                 </TouchableOpacity>
 
-                                {/* Bike Pool — hidden for trips over 100 km */}
-                                {!isLongDistance ? (
-                                    <TouchableOpacity
-                                        style={[styles.rideOption, selectedRide === 'BIKE_POOL' && styles.selectedRideOption]}
-                                        onPress={() => setSelectedRide('BIKE_POOL')}
-                                    >
-                                        <View style={styles.rideInfoLeft}>
-                                            <View style={styles.rideIconContainer}>
-                                                <FontAwesomeIcon icon={faMotorcycle} size={24} color="#7C3AED" />
-                                            </View>
-                                            <View>
-                                                <Text style={styles.rideTitle}>Bike</Text>
-                                                <Text style={styles.rideSubtitle}>
-                                                    {calculatedDistance ? `${calculatedDistance} km` : '... km'} • {calculatedEta ? `${Math.max(1, Math.floor(calculatedEta * 0.7))} MINS` : '... MINS'}
-                                                </Text>
-                                            </View>
-                                        </View>
-                                        <View style={styles.rideInfoRight}>
-                                            <Text style={styles.ridePrice}>
-                                                {calculatedDistance 
-                                                    ? `₹${estimateFare(calculatedDistance, Math.max(1, Math.floor((calculatedEta || 15) * 0.7)), 'BIKE_POOL')}`
-                                                    : 'Calculating...'}
-                                            </Text>
-                                            <View style={styles.etaContainer}>
-                                                <Text style={styles.etaText}>FASTEST</Text>
-                                            </View>
-                                        </View>
-                                    </TouchableOpacity>
-                                ) : (
-                                    /* Info chip shown when bike is unavailable for long distance */
-                                    <View style={styles.vehicleUnavailableChip}>
-                                        <FontAwesomeIcon icon={faMotorcycle} size={16} color="#9CA3AF" />
-                                        <Text style={styles.vehicleUnavailableText}>
-                                            Bike not available for trips over {LONG_DISTANCE_THRESHOLD_KM} km
-                                        </Text>
-                                    </View>
-                                )}
+                                {/* Bike Pool removed as per request */}
                             </>
                         )}
 
@@ -414,7 +379,7 @@ const RideSelectionScreen = () => {
                                     </View>
                                     <View style={styles.rideInfoRight}>
                                         <Text style={styles.ridePrice}>
-                                            {calculatedDistance 
+                                            {calculatedDistance
                                                 ? `₹${estimateFare(calculatedDistance, Math.max(1, Math.floor((calculatedEta || 15) * 0.8)), 'DIRECT_CAR')}`
                                                 : 'Calculating...'}
                                         </Text>

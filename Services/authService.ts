@@ -1,3 +1,4 @@
+import axios from 'axios';
 import apiClient from './apiClient';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
@@ -12,7 +13,9 @@ export const authService = {
     },
 
     login: async (credentials: any) => {
+        console.log(";;;;;", credentials)
         const response = await apiClient.post('/auth/login', credentials);
+        console.log(";;;;;", response)
         if (response.data.data.token) {
             await AsyncStorage.setItem('userToken', response.data.data.token);
             await AsyncStorage.setItem('userInfo', JSON.stringify(response.data.data));
@@ -21,7 +24,9 @@ export const authService = {
     },
 
     whatsappLogin: async (phone: string, role?: string) => {
-        const response = await apiClient.post('/auth/whatsapp-login', { phone, role });
+        console.log("api client")
+        const response = await axios.post('https://hybridrides.vercel.app/api/auth/whatsapp-login', { phone, role });
+        console.log("whatsappLogin", response)
         return response.data;
     },
     verifyOTP: async (phone: string, otp: string, role?: string) => {

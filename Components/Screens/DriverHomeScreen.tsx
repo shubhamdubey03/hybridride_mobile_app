@@ -9,6 +9,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation, useRoute, useFocusEffect } from '@react-navigation/native';
+import DriverBottomNavBar from '../Navigation/DriverBottomNavBar';
 import { FontAwesomeIcon } from '@fortawesome/react-native-fontawesome';
 import {
     faCar,
@@ -197,24 +198,7 @@ const DriverHomeScreen = () => {
             </SafeAreaView>
 
             {/* Bottom Navigation */}
-            <View style={styles.bottomNav}>
-                <TouchableOpacity style={styles.navItem}>
-                    <FontAwesomeIcon icon={faCar} size={20} color="#111827" />
-                    <Text style={[styles.navText, { color: '#111827' }]}>RIDES</Text>
-                </TouchableOpacity>
-                <TouchableOpacity style={styles.navItem} onPress={() => (navigation as any).navigate('Wallet', { mode: 'driver' })}>
-                    <FontAwesomeIcon icon={faWallet} size={20} color="#9CA3AF" />
-                    <Text style={styles.navText}>PAYMENTS</Text>
-                </TouchableOpacity>
-                <TouchableOpacity style={styles.navItem} onPress={() => (navigation as any).navigate('Support', { mode: 'driver' })}>
-                    <FontAwesomeIcon icon={faHeadset} size={20} color="#9CA3AF" />
-                    <Text style={styles.navText}>SUPPORT</Text>
-                </TouchableOpacity>
-                <TouchableOpacity style={styles.navItem} onPress={() => navigation.navigate('DriverProfile' as never)}>
-                    <FontAwesomeIcon icon={faUser} size={20} color="#9CA3AF" />
-                    <Text style={styles.navText}>PROFILE</Text>
-                </TouchableOpacity>
-            </View>
+            <DriverBottomNavBar activeTab="RIDES" />
         </View>
     );
 };

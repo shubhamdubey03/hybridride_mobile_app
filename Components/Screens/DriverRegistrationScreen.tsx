@@ -156,22 +156,22 @@ const DriverRegistrationScreen = () => {
                     password: mergedUserData.password,
                     role: 'driver', // Force driver role on this screen
                     googleIdToken: mergedUserData.googleIdToken, // Pass Google Token
-                    driverDetails: { 
+                    driverDetails: {
                         vehicle: {
                             ...mergedUserData.vehicle,
                             type: vehicleType // Ensure vehicle type (CAR, BIKE, etc.) is included
                         }
-                    } 
+                    }
                 };
 
                 console.log("DEBUG: Sending Register Payload:", JSON.stringify(registerPayload, null, 2));
                 await authService.register(registerPayload);
-                
+
                 // Wait a moment for AsyncStorage to persist the token
                 await new Promise<void>(resolve => setTimeout(() => resolve(), 500));
             } else {
                 console.log("Existing user detected. Proceeding to document uploads...");
-                
+
                 // Optionally update vehicle details if they were changed
                 if (mergedUserData.vehicle) {
                     console.log("Updating vehicle details for existing driver...");
@@ -224,7 +224,7 @@ const DriverRegistrationScreen = () => {
                     console.error(`Failed to upload ${docType}:`, serverError);
                 }
             }
-            
+
             // If it's a re-upload, we might need to tell the backend to reset status to pending
             if (isExistingUser) {
                 console.log("Re-upload complete. Status will be checked by admin.");
@@ -241,7 +241,7 @@ const DriverRegistrationScreen = () => {
             setTimeout(async () => {
                 setShowSuccessModal(false);
                 await refetchUser();
-                
+
                 // Navigate to Under Review screen
                 (navigation as any).navigate('DriverPendingApproval');
             }, 5000);
@@ -257,7 +257,7 @@ const DriverRegistrationScreen = () => {
                     [{ text: 'Go to Sign In', onPress: () => (navigation as any).navigate('UnifiedLogin', { userType: 'DRIVER' }) }]
                 );
             }
- else {
+            else {
                 Alert.alert(
                     'Registration Failed',
                     error.response?.data?.message || error.message || 'Please try again.'
@@ -312,8 +312,8 @@ const DriverRegistrationScreen = () => {
                         <TouchableOpacity onPress={handleBack}>
                             <FontAwesomeIcon icon={faArrowLeft} size={20} color="#FFFFFF" />
                         </TouchableOpacity>
-                        <TouchableOpacity 
-                            style={styles.logoutHeaderButton} 
+                        <TouchableOpacity
+                            style={styles.logoutHeaderButton}
                             onPress={async () => {
                                 await logout();
                                 (navigation as any).navigate('Entry');
@@ -427,8 +427,8 @@ const DriverRegistrationScreen = () => {
                     onPress={handleRegistration}
                 >
                     <Text style={[styles.completeButtonText, isMandatoryComplete && styles.completeButtonTextActive]}>
-                        {isLoading 
-                            ? (!!user ? "Uploading Documents..." : "Creating Account...") 
+                        {isLoading
+                            ? (!!user ? "Uploading Documents..." : "Creating Account...")
                             : "Submit Documents"}
                     </Text>
                 </TouchableOpacity>

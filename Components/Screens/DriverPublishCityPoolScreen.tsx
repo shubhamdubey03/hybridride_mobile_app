@@ -40,6 +40,8 @@ const DriverPublishCityPoolScreen = () => {
     // Route State
     const [origin, setOrigin] = useState('');
     const [destination, setDestination] = useState('');
+    const [originCoords, setOriginCoords] = useState<number[] | null>(null);
+    const [destinationCoords, setDestinationCoords] = useState<number[] | null>(null);
     const originRef = React.useRef<any>(null);
 
     // Vehicle Context
@@ -57,7 +59,7 @@ const DriverPublishCityPoolScreen = () => {
             setMiddleRowCount(3);
             setBackRowCount(0);
         }
-    }, [vehicleType]);
+    }, [vehicleType, maxCapacity]);
 
     // Toggle
     const [isWomenOnly, setIsWomenOnly] = useState(false);
@@ -128,6 +130,7 @@ const DriverPublishCityPoolScreen = () => {
                 const address = response.data.results[0].formatted_address;
                 setOrigin(address);
                 originRef.current?.setAddressText(address);
+                setOriginCoords([longitude, latitude]);
             } else {
                 console.error("Geocoding failed:", response.data.status);
             }
@@ -167,6 +170,9 @@ const DriverPublishCityPoolScreen = () => {
                                             fetchDetails={true}
                                             onPress={(data, details = null) => {
                                                 setOrigin(data.description);
+                                                if (details) {
+                                                    setOriginCoords([details.geometry.location.lng, details.geometry.location.lat]);
+                                                }
                                             }}
                                             query={{ key: GOOGLE_MAPS_API_KEY, language: 'en' }}
                                             enablePoweredByContainer={false}
@@ -178,7 +184,7 @@ const DriverPublishCityPoolScreen = () => {
                                             }}
                                             styles={{
                                                 container: { flex: 0, overflow: 'visible' },
-                                                textInput: [styles.textInput, { borderTopRightRadius: 0, borderBottomRightRadius: 0, borderRightWidth: 0 }],
+                                                textInput: { ...styles.textInput, borderTopRightRadius: 0, borderBottomRightRadius: 0, borderRightWidth: 0 },
                                                 listView: { position: 'absolute', top: 58, left: 0, right: 0, zIndex: 9999, elevation: 99, backgroundColor: '#FFF', borderRadius: 8, shadowColor: '#000', shadowOpacity: 0.1, shadowOffset: { width: 0, height: 2 } }
                                             }}
                                         />
@@ -198,6 +204,9 @@ const DriverPublishCityPoolScreen = () => {
                                     fetchDetails={true}
                                     onPress={(data, details = null) => {
                                         setDestination(data.description);
+                                        if (details) {
+                                            setDestinationCoords([details.geometry.location.lng, details.geometry.location.lat]);
+                                        }
                                     }}
                                     query={{ key: GOOGLE_MAPS_API_KEY, language: 'en' }}
                                     enablePoweredByContainer={false}
@@ -374,7 +383,7 @@ const DriverPublishCityPoolScreen = () => {
                     </View>
                     <Switch
                         trackColor={{ false: "#E5E7EB", true: "#2DD4BF" }}
-                        thumbColor={"#EC4899"}
+                        thumbColor={"#FFFFFF"}
                         onValueChange={setIsWomenOnly}
                         value={isWomenOnly}
                     />
@@ -390,12 +399,9 @@ const DriverPublishCityPoolScreen = () => {
                             ? { backgroundColor: '#0F172A' }
                             : { backgroundColor: '#CBD5E1' }
                     ]}
-                    disabled={!(origin && destination && selectedDate !== 'dd-mm-yyyy' && selectedTime !== 'hh:mm')}
+                    disabled={!(origin && destination && originCoords && destinationCoords && selectedDate !== 'dd-mm-yyyy' && selectedTime !== 'hh:mm')}
                     onPress={async () => {
                         try {
-                            const token = await AsyncStorage.getItem('userToken');
-
-                            // Parse '04-Feb-2026, 03:00 PM' matches formats from CalendarModal.tsx and TimePickerModal.tsx
                             const [day, monthStr, year] = selectedDate.split('-');
                             const [time, period] = selectedTime.split(' ');
                             let [hour, minute] = time.split(':');
@@ -412,10 +418,12 @@ const DriverPublishCityPoolScreen = () => {
                             const scheduledDateObj = new Date(parseInt(year), monthMap[monthStr], parseInt(day), h, parseInt(minute));
                             const isoDateString = scheduledDateObj.toISOString();
 
-                            const response = await poolService.publishRide({
-                                type: 'local', // Matches Driver City Pool
+                            const payload = {
+                                type: 'local',
                                 originName: origin,
+                                originCoords: originCoords,
                                 destinationName: destination,
+                                destinationCoords: destinationCoords,
                                 scheduledTime: isoDateString,
                                 vehicle: user?.driverDetails?.vehicle?.model || "City Pool Vehicle",
                                 vehicleType: vehicleType,
@@ -433,7 +441,7 @@ const DriverPublishCityPoolScreen = () => {
                                     }
                                     return activePrices.length > 0 ? Math.min(...activePrices) : 15;
                                 })(),
-                                seatPricing: { // The new granular schema
+                                seatPricing: {
                                     front: parseFloat(frontPrice) || 15,
                                     middle: parseFloat(middlePrice) || 12,
                                     back: parseFloat(backPrice) || 10
@@ -441,7 +449,9 @@ const DriverPublishCityPoolScreen = () => {
                                 preferences: {
                                     womenOnly: isWomenOnly
                                 }
-                            });
+                            };
+
+                            const response = await poolService.publishRide(payload);
 
                             if (response.success) {
                                 navigation.navigate('DriverMyTrips' as never);
@@ -545,7 +555,6 @@ const styles = StyleSheet.create({
         height: 40,
         backgroundColor: '#E5E7EB',
         marginVertical: 4,
-        borderStyle: 'dashed', // Dashed not directly supported on View, using color for simplicity or need custom
     },
     routeInputs: {
         flex: 1,
@@ -563,14 +572,13 @@ const styles = StyleSheet.create({
     textInput: {
         backgroundColor: '#F9FAFB',
         borderWidth: 1,
-        borderColor: '#E5E7EB', // Dashed border simulated
+        borderColor: '#E5E7EB',
         borderRadius: 12,
         paddingHorizontal: 16,
         paddingVertical: 12,
         fontSize: 14,
         fontWeight: '600',
         color: '#111827',
-        borderStyle: 'dashed', // Only works on iOS for border style
     },
     // Schedule Styles
     row: {
@@ -583,8 +591,9 @@ const styles = StyleSheet.create({
         borderRadius: 12,
         paddingHorizontal: 16,
         paddingVertical: 12,
+        flexDirection: 'row',
         alignItems: 'center',
-        borderStyle: 'dashed',
+        justifyContent: 'space-between',
     },
     pickerText: {
         fontSize: 14,
@@ -667,9 +676,11 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         backgroundColor: '#F9FAFB',
         padding: 12,
-        borderRadius: 8,
+        borderRadius: 12,
         alignItems: 'center',
         marginBottom: 16,
+        borderWidth: 1,
+        borderColor: '#E5E7EB',
     },
     currency: {
         fontSize: 14,
@@ -681,6 +692,7 @@ const styles = StyleSheet.create({
         fontSize: 14,
         fontWeight: '700',
         color: '#111827',
+        flex: 1,
     },
     divider: {
         height: 1,
@@ -726,7 +738,7 @@ const styles = StyleSheet.create({
         borderTopColor: '#F3F4F6',
     },
     publishButton: {
-        backgroundColor: '#CBD5E1', // Disabled/Light Slate Look
+        backgroundColor: '#CBD5E1',
         paddingVertical: 16,
         borderRadius: 16,
         alignItems: 'center',

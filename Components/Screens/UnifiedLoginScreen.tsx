@@ -26,7 +26,7 @@ const UnifiedLoginScreen = () => {
     const navigation = useNavigation();
     const route = useRoute<any>();
     const { login, loginWithGoogle, whatsappLogin, isLoading } = useAuth();
-    
+
     const { userType = 'PASSENGER' } = route.params || {};
     const isDriver = userType === 'DRIVER';
 
@@ -56,14 +56,15 @@ const UnifiedLoginScreen = () => {
             if (isWhatsAppMode) {
                 await whatsappLogin(phoneNumber, userType.toLowerCase());
             } else {
+
                 // If standard phone login, use whatsappLogin as placeholder or direct login
-                await whatsappLogin(phoneNumber, userType.toLowerCase()); 
+                await whatsappLogin(phoneNumber, userType.toLowerCase());
             }
-            
-            (navigation as any).navigate('OtpVerification', { 
-                phoneNumber, 
+
+            (navigation as any).navigate('OtpVerification', {
+                phoneNumber,
                 userType,
-                isLogin: true 
+                isLogin: true
             });
         } catch (error: any) {
             console.error(error);
@@ -113,7 +114,7 @@ const UnifiedLoginScreen = () => {
                 </View>
 
                 {/* Main Content Card */}
-                <KeyboardAvoidingView 
+                <KeyboardAvoidingView
                     behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
                     style={styles.cardContainer}
                 >
@@ -133,8 +134,8 @@ const UnifiedLoginScreen = () => {
                             />
                         </View>
 
-                        <TouchableOpacity 
-                            style={styles.sendOtpButton} 
+                        <TouchableOpacity
+                            style={styles.sendOtpButton}
                             onPress={handleSendOTP}
                             disabled={isLoading}
                         >
@@ -143,7 +144,7 @@ const UnifiedLoginScreen = () => {
                             </Text>
                         </TouchableOpacity>
 
-                        <TouchableOpacity 
+                        <TouchableOpacity
                             style={styles.signInButton}
                             onPress={handleSendOTP} // Assuming sign in also triggers flow if number not verified
                             disabled={isLoading}
@@ -158,7 +159,7 @@ const UnifiedLoginScreen = () => {
                         </View>
 
                         <View style={styles.socialContainer}>
-                            <TouchableOpacity 
+                            <TouchableOpacity
                                 style={[styles.socialIconCircle, isWhatsAppMode && styles.activeSocialCircle]}
                                 onPress={() => setIsWhatsAppMode(!isWhatsAppMode)}
                             >
@@ -174,7 +175,7 @@ const UnifiedLoginScreen = () => {
 
                         <Text style={styles.signUpText}>
                             Don't have an account?{' '}
-                            <Text 
+                            <Text
                                 style={styles.signUpLink}
                                 onPress={() => (navigation as any).navigate('ProfileSetup', { userType, phoneNumber })}
                             >
